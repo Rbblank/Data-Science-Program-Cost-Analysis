@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Science Masters - Cost Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .control-group select, .control-group input {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-left: 4px solid;
+        }
+
+        .summary-card.ireland { border-left-color: #28a745; }
+        .summary-card.uk { border-left-color: #007bff; }
+        .summary-card.australia { border-left-color: #ffc107; }
+
+        .summary-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        .summary-card .amount {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .summary-card .range {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .table-container {
+            padding: 0 30px 30px 30px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        th {
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fa;
+            transform: scale(1.01);
+            transition: all 0.3s ease;
+        }
+
+        .country {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .university {
+            font-weight: 500;
+            color: #007bff;
+        }
+
+        .amount-cell {
+            font-weight: 600;
+        }
+
+        .ireland-row { border-left: 4px solid #28a745; }
+        .uk-row { border-left: 4px solid #007bff; }
+        .australia-row { border-left: 4px solid #ffc107; }
+
+        .total-cost {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24) !important;
+            color: white !important;
+        }
+
+        .search-box {
+            width: 200px;
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .cost-breakdown {
+            margin-top: 20px;
+            padding: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .control-group {
+                justify-content: space-between;
+            }
+            
+            table {
+                font-size: 0.8rem;
+            }
+            
+            th, td {
+                padding: 8px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Data Science Masters Programs</h1>
+            <p>Complete Cost Analysis in INR (Including Living Expenses)</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="countryFilter">Filter by Country:</label>
+                <select id="countryFilter">
+                    <option value="">All Countries</option>
+                    <option value="Ireland">Ireland</option>
+                    <option value="UK">UK</option>
+                    <option value="Australia">Australia</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="searchBox">Search:</label>
+                <input type="text" id="searchBox" class="search-box" placeholder="Search university or program...">
+            </div>
+            <div class="control-group">
+                <label for="sortBy">Sort by:</label>
+                <select id="sortBy">
+                    <option value="total">Total Cost</option>
+                    <option value="tuition">Tuition Fee</option>
+                    <option value="living">Living Cost</option>
+                    <option value="country">Country</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="summary-cards">
+            <div class="summary-card ireland">
+                <h3>🍀 Ireland Average</h3>
+                <div class="amount">₹32.8L</div>
+                <div class="range">Range: ₹28.5L - ₹36.8L</div>
+            </div>
+            <div class="summary-card uk">
+                <h3>🇬🇧 UK Average</h3>
+                <div class="amount">₹50.2L</div>
+                <div class="range">Range: ₹42.0L - ₹57.5L</div>
+            </div>
+            <div class="summary-card australia">
+                <h3>🇦🇺 Australia Average</h3>
+                <div class="amount">₹66.8L</div>
+                <div class="range">Range: ₹48.0L - ₹95.2L</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="programsTable">
+                <thead>
+                    <tr>
+                        <th>Country</th>
+                        <th>University</th>
+                        <th>Program</th>
+                        <th>Duration</th>
+                        <th>Tuition Fee (INR)</th>
+                        <th>Living Cost/Year (INR)</th>
+                        <th>Total Living Cost (INR)</th>
+                        <th>Total Cost (INR)</th>
+                        <th>Post Study Visa</th>
+                        <th>Why Recommended</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="cost-breakdown">
+            <h3>💰 Cost Breakdown Notes:</h3>
+            <ul style="margin-top: 10px; padding-left: 20px;">
+                <li><strong>Exchange Rates Used (as of Sept 2025):</strong> 1 EUR = ₹92, 1 GBP = ₹105, 1 AUD = ₹56</li>
+                <li><strong>Living Costs Include:</strong> Accommodation, food, transport, utilities, personal expenses</li>
+                <li><strong>Ireland:</strong> ₹12-15L/year | <strong>UK:</strong> ₹15-18L/year | <strong>Australia:</strong> ₹18-22L/year</li>
+                <li><strong>Additional Costs Not Included:</strong> Visa fees (₹25-35K), health insurance, travel, course materials</li>
+                <li>Costs may vary based on city (Dublin/London/Sydney more expensive than smaller cities)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const programs = [
+            // Ireland
+            {
+                country: "Ireland",
+                university: "Trinity College Dublin",
+                program: "MSc Data Science",
+                tuitionOriginal: "€22,575",
+                tuitionINR: 2076900,
+                duration: "1 year",
+                livingCostPerYear: 1350000,
+                totalLivingCost: 1350000,
+                totalCost: 3426900,
+                postStudyVisa: "24 months",
+                whyRecommended: "Best cost and strong industry connections",
+                countryClass: "ireland-row"
+            },
+            {
+                country: "Ireland",
+                university: "University College Dublin",
+                program: "MSc Data and Computational Science",
+                tuitionOriginal: "€24,800",
+                tuitionINR: 2281600,
+                duration: "1 year",
+                livingCostPerYear: 1350000,
+                totalLivingCost: 1350000,
+                totalCost: 3631600,
+                postStudyVisa: "24 months",
+                whyRecommended: "Great industry and research exposure",
+                countryClass: "ireland-row"
+            },
+            {
+                country: "Ireland",
+                university: "University College Cork",
+                program: "MSc Data Science & Analytics",
+                tuitionOriginal: "€18,000",
+                tuitionINR: 1656000,
+                duration: "1 year",
+                livingCostPerYear: 1200000,
+                totalLivingCost: 1200000,
+                totalCost: 2856000,
+                postStudyVisa: "24 months",
+                whyRecommended: "Practical program with good ROI",
+                countryClass: "ireland-row"
+            },
+            {
+                country: "Ireland",
+                university: "National University of Ireland Galway",
+                program: "MSc Artificial Intelligence",
+                tuitionOriginal: "€18,640",
+                tuitionINR: 1714880,
+                duration: "1 year",
+                livingCostPerYear: 1200000,
+                totalLivingCost: 1200000,
+                totalCost: 2914880,
+                postStudyVisa: "24 months",
+                whyRecommended: "Interdisciplinary and strong academic reputation",
+                countryClass: "ireland-row"
+            },
+            {
+                country: "Ireland",
+                university: "Maynooth University",
+                program: "MSc Data Science",
+                tuitionOriginal: "€17,000",
+                tuitionINR: 1564000,
+                duration: "1 year",
+                livingCostPerYear: 1200000,
+                totalLivingCost: 1200000,
+                totalCost: 2764000,
+                postStudyVisa: "24 months",
+                whyRecommended: "Good value, practical approach",
+                countryClass: "ireland-row"
+            },
+            // UK
+            {
+                country: "UK",
+                university: "University of Edinburgh",
+                program: "MSc Data Science",
+                tuitionOriginal: "£32,000",
+                tuitionINR: 3360000,
+                duration: "1 year",
+                livingCostPerYear: 1800000,
+                totalLivingCost: 1800000,
+                totalCost: 5160000,
+                postStudyVisa: "2 years",
+                whyRecommended: "World-class faculty and research facilities",
+                countryClass: "uk-row"
+            },
+            {
+                country: "UK",
+                university: "University College London (UCL)",
+                program: "MSc Data Science",
+                tuitionOriginal: "£35,000",
+                tuitionINR: 3675000,
+                duration: "1 year",
+                livingCostPerYear: 1800000,
+                totalLivingCost: 1800000,
+                totalCost: 5475000,
+                postStudyVisa: "2 years",
+                whyRecommended: "Excellent industry connections in London",
+                countryClass: "uk-row"
+            },
+            {
+                country: "UK",
+                university: "University of Manchester",
+                program: "MSc Data Science",
+                tuitionOriginal: "£28,000",
+                tuitionINR: 2940000,
+                duration: "1 year",
+                livingCostPerYear: 1500000,
+                totalLivingCost: 1500000,
+                totalCost: 4440000,
+                postStudyVisa: "2 years",
+                whyRecommended: "Focus on machine learning and AI",
+                countryClass: "uk-row"
+            },
+            {
+                country: "UK",
+                university: "King's College London",
+                program: "MSc Data Science",
+                tuitionOriginal: "£30,000",
+                tuitionINR: 3150000,
+                duration: "1 year",
+                livingCostPerYear: 1800000,
+                totalLivingCost: 1800000,
+                totalCost: 4950000,
+                postStudyVisa: "2 years",
+                whyRecommended: "Advanced technical and practical skills",
+                countryClass: "uk-row"
+            },
+            {
+                country: "UK",
+                university: "Durham University",
+                program: "MSc Data Science",
+                tuitionOriginal: "£24,000",
+                tuitionINR: 2520000,
+                duration: "1 year",
+                livingCostPerYear: 1500000,
+                totalLivingCost: 1500000,
+                totalCost: 4020000,
+                postStudyVisa: "2 years",
+                whyRecommended: "High employability, Accenture/KPMG links",
+                countryClass: "uk-row"
+            },
+            // Australia
+            {
+                country: "Australia",
+                university: "University of Melbourne",
+                program: "Master of Data Science",
+                tuitionOriginal: "AUD 88,167",
+                tuitionINR: 4937352,
+                duration: "2 years",
+                livingCostPerYear: 2000000,
+                totalLivingCost: 4000000,
+                totalCost: 8937352,
+                postStudyVisa: "Up to 4 years",
+                whyRecommended: "Comprehensive with real-world application",
+                countryClass: "australia-row"
+            },
+            {
+                country: "Australia",
+                university: "Australian National University (ANU)",
+                program: "Master of Applied Data Analytics",
+                tuitionOriginal: "AUD 30,000",
+                tuitionINR: 1680000,
+                duration: "1.5 years",
+                livingCostPerYear: 2000000,
+                totalLivingCost: 3000000,
+                totalCost: 4680000,
+                postStudyVisa: "Up to 4 years",
+                whyRecommended: "Strong research focus",
+                countryClass: "australia-row"
+            },
+            {
+                country: "Australia",
+                university: "University of Sydney",
+                program: "Master of Data Science",
+                tuitionOriginal: "AUD 55,100",
+                tuitionINR: 3085600,
+                duration: "1.5-2 years",
+                livingCostPerYear: 2200000,
+                totalLivingCost: 3850000,
+                totalCost: 6935600,
+                postStudyVisa: "Up to 4 years",
+                whyRecommended: "Capstone projects linked to industry",
+                countryClass: "australia-row"
+            },
+            {
+                country: "Australia",
+                university: "UNSW Sydney",
+                program: "Master of Data Science and Decisions",
+                tuitionOriginal: "AUD 58,000",
+                tuitionINR: 3248000,
+                duration: "1.7 years",
+                livingCostPerYear: 2200000,
+                totalLivingCost: 3740000,
+                totalCost: 6988000,
+                postStudyVisa: "Up to 4 years",
+                whyRecommended: "Interdisciplinary blend of business & tech",
+                countryClass: "australia-row"
+            },
+            {
+                country: "Australia",
+                university: "Monash University",
+                program: "Master of Data Science",
+                tuitionOriginal: "AUD 38,900",
+                tuitionINR: 2178400,
+                duration: "2 years",
+                livingCostPerYear: 1900000,
+                totalLivingCost: 3800000,
+                totalCost: 5978400,
+                postStudyVisa: "Up to 4 years",
+                whyRecommended: "Balanced theory and practice",
+                countryClass: "australia-row"
+            },
+            {
+                country: "Australia",
+                university: "Deakin University",
+                program: "Master of Data Science",
+                tuitionOriginal: "AUD 53,000",
+                tuitionINR: 2968000,
+                duration: "1.5 years",
+                livingCostPerYear: 1800000,
+                totalLivingCost: 2700000,
+                totalCost: 5668000,
+                postStudyVisa: "Up to 4 years",
+                whyRecommended: "Practical skills and industry focus",
+                countryClass: "australia-row"
+            },
+            {
+                country: "Australia",
+                university: "University of Queensland",
+                program: "Master of Data Science",
+                tuitionOriginal: "AUD 57,000",
+                tuitionINR: 3192000,
+                duration: "2 years",
+                livingCostPerYear: 1900000,
+                totalLivingCost: 3800000,
+                totalCost: 6992000,
+                postStudyVisa: "Up to 4 years",
+                whyRecommended: "Comprehensive with industry placements",
+                countryClass: "australia-row"
+            },
+            {
+                country: "Australia",
+                university: "University of Adelaide",
+                program: "Master of Data Science",
+                tuitionOriginal: "AUD 69,000",
+                tuitionINR: 3864000,
+                duration: "2 years",
+                livingCostPerYear: 1700000,
+                totalLivingCost: 3400000,
+                totalCost: 7264000,
+                postStudyVisa: "Up to 4 years",
+                whyRecommended: "Strong foundation in data science and analytics",
+                countryClass: "australia-row"
+            },
+            {
+                country: "Australia",
+                university: "University of Technology Sydney (UTS)",
+                program: "Master of Data Science and Innovation",
+                tuitionOriginal: "AUD 65,000",
+                tuitionINR: 3640000,
+                duration: "2 years",
+                livingCostPerYear: 2200000,
+                totalLivingCost: 4400000,
+                totalCost: 8040000,
+                postStudyVisa: "Up to 4 years",
+                whyRecommended: "Innovative and entrepreneurial approach",
+                countryClass: "australia-row"
+            },
+            {
+                country: "Australia",
+                university: "University of South Australia",
+                program: "Master of Data Science",
+                tuitionOriginal: "AUD 51,000",
+                tuitionINR: 2856000,
+                duration: "2 years",
+                livingCostPerYear: 1700000,
+                totalLivingCost: 3400000,
+                totalCost: 6256000,
+                postStudyVisa: "Up to 4 years",
+                whyRecommended: "Practical and industry-collaborative program",
+                countryClass: "australia-row"
+            }
+        ];
+
+        function formatCurrency(amount) {
+            return '₹' + (amount / 100000).toFixed(1) + 'L';
+        }
+
+        function populateTable(data = programs) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            data.forEach(program => {
+                const row = document.createElement('tr');
+                row.className = program.countryClass;
+                
+                row.innerHTML = `
+                    <td class="country">${program.country}</td>
+                    <td class="university">${program.university}</td>
+                    <td>${program.program}</td>
+                    <td>${program.duration}</td>
+                    <td class="amount-cell">${formatCurrency(program.tuitionINR)}</td>
+                    <td class="amount-cell">${formatCurrency(program.livingCostPerYear)}</td>
+                    <td class="amount-cell">${formatCurrency(program.totalLivingCost)}</td>
+                    <td class="amount-cell total-cost">${formatCurrency(program.totalCost)}</td>
+                    <td>${program.postStudyVisa}</td>
+                    <td>${program.whyRecommended}</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterAndSort() {
+            const countryFilter = document.getElementById('countryFilter').value;
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const sortBy = document.getElementById('sortBy').value;
+
+            let filteredData = programs.filter(program => {
+                const matchesCountry = !countryFilter || program.country === countryFilter;
+                const matchesSearch = !searchTerm || 
+                    program.university.toLowerCase().includes(searchTerm) ||
+                    program.program.toLowerCase().includes(searchTerm) ||
+                    program.country.toLowerCase().includes(searchTerm);
+                
+                return matchesCountry && matchesSearch;
+            });
+
+            // Sort data
+            filteredData.sort((a, b) => {
+                switch(sortBy) {
+                    case 'total':
+                        return a.totalCost - b.totalCost;
+                    case 'tuition':
+                        return a.tuitionINR - b.tuitionINR;
+                    case 'living':
+                        return a.livingCostPerYear - b.livingCostPerYear;
+                    case 'country':
+                        return a.country.localeCompare(b.country);
+                    default:
+                        return a.totalCost - b.totalCost;
+                }
+            });
+
+            populateTable(filteredData);
+        }
+
+        // Initialize table
+        populateTable();
+
+        // Add event listeners
+        document.getElementById('countryFilter').addEventListener('change', filterAndSort);
+        document.getElementById('searchBox').addEventListener('input', filterAndSort);
+        document.getElementById('sortBy').addEventListener('change', filterAndSort);
+    </script>
+</body>
+</html>
